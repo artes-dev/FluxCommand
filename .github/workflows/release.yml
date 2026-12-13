@@ -24,8 +24,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Install Android SDK packages
-        run: sdkmanager 'platforms;android-37.1' 'build-tools;37.0.0'
+      - name: Check Android SDK packages
+        run: |
+          if [[ ! -f "$ANDROID_HOME/platforms/android-37.1/android.jar" || ! -x "$ANDROID_HOME/build-tools/37.0.0/aapt2" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.1' 'build-tools;37.0.0'
+          fi
       - name: Test, lint and build the optimized APK
         run: ./gradlew --no-daemon --no-parallel :engine:test :app:lintRelease :app:assembleRelease
       - name: Check the release version
@@ -60,8 +63,10 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          sdkmanager 'build-tools;37.0.0'
           tools="$ANDROID_HOME/build-tools/37.0.0"
+          if [[ ! -x "$tools/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;37.0.0'
+          fi
           "$tools/zipalign" -c -P 16 4 app-release-unsigned.apk
           "$tools/aapt2" dump badging app-release-unsigned.apk > badging.txt
           grep -F "package: name='com.artesdev.fluxcommand'" badging.txt
@@ -83,7 +88,8 @@ jobs:
           "$signer" sign --ks "$store" --ks-key-alias fluxcommand \
             --ks-pass env:ANDROID_STORE_PASSWORD --out "$apk" app-release-unsigned.apk
           "$signer" verify --verbose --print-certs "$apk" > signature.txt
-          grep -Fx 'Signer #1 certificate SHA-256 digest: 2d78bb2bb9aa2fd0c71ec1d23509f787a5615549f4a5db9028fe427e0fb3f401' signature.txt
+          grep -Fx 'Number of signers: 1' signature.txt
+          grep -F 'certificate SHA-256 digest: 2d78bb2bb9aa2fd0c71ec1d23509f787a5615549f4a5db9028fe427e0fb3f401' signature.txt
           sha256sum "$apk" > SHA256SUMS
       - name: Publish signed APK and checksum
         env:
