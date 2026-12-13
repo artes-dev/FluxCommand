@@ -1,0 +1,96 @@
+name: Release APK
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android SDK packages
+        run: sdkmanager 'platforms;android-37.1' 'build-tools;37.0.0'
+      - name: Test, lint and build the optimized APK
+        run: ./gradlew --no-daemon --no-parallel :engine:test :app:lintRelease :app:assembleRelease
+      - name: Check the release version
+        working-directory: app/build/outputs/apk/release
+        run: |
+          version=$(jq -er '.elements[0].versionName' output-metadata.json)
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Expected release tag v$version"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-release
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    needs: build
+    environment: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      # No checkout or Gradle execution in the signing job.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-release
+      - name: Validate the package and alignment
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sdkmanager 'build-tools;37.0.0'
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          "$tools/zipalign" -c -P 16 4 app-release-unsigned.apk
+          "$tools/aapt2" dump badging app-release-unsigned.apk > badging.txt
+          grep -F "package: name='com.artesdev.fluxcommand'" badging.txt
+          grep -F "versionName='${GITHUB_REF_NAME#v}'" badging.txt
+          if grep -q '^application-debuggable' badging.txt; then exit 1; fi
+      - name: Sign and verify the APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          store=$(mktemp "$RUNNER_TEMP/release.XXXXXXXX")
+          trap 'rm -f "$store"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$store"
+          unset ANDROID_KEYSTORE_BASE64
+          signer="$ANDROID_HOME/build-tools/37.0.0/apksigner"
+          apk="Flux-Command-${GITHUB_REF_NAME#v}-release.apk"
+          "$signer" sign --ks "$store" --ks-key-alias fluxcommand \
+            --ks-pass env:ANDROID_STORE_PASSWORD --out "$apk" app-release-unsigned.apk
+          "$signer" verify --verbose --print-certs "$apk" > signature.txt
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 2d78bb2bb9aa2fd0c71ec1d23509f787a5615549f4a5db9028fe427e0fb3f401' signature.txt
+          sha256sum "$apk" > SHA256SUMS
+      - name: Publish signed APK and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="Flux-Command-${GITHUB_REF_NAME#v}-release.apk"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "Flux Command $GITHUB_REF_NAME" --generate-notes \
+            --notes "Download **$apk** below for Android 11 or newer. Verify it with SHA256SUMS. [Setup and migration guide](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md#get-started)." \
+            "$apk" SHA256SUMS
