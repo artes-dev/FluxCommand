@@ -1,0 +1,10 @@
+
+com.artesdev.fluxcommand.Journeys:......
+com.artesdev.fluxcommand.StorageAndSpeed:..
+
+Time: 10.461
+
+OK (8 tests)
+
+
+12-12 16:29:11.884  8860  8874 I FluxBenchmark: 500 apps / 500 searches · median 0.460257 ms · p95 2.771299 ms · max 4.753047 ms

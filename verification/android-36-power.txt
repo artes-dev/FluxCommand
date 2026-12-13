@@ -1,0 +1,21 @@
+
+com.artesdev.fluxcommand.Journeys:........
+com.artesdev.fluxcommand.StorageAndSpeed:..
+
+Time: 10.923
+
+OK (10 tests)
+
+
+1 activities found:
+  Activity #0:
+    priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+    com.artesdev.fluxcommand/.MainActivity
+com.artesdev.fluxcommand
+com.artesdev.fluxcommand/.MainActivity
+
+  mCurrentFocus=Window{6b6babe u0 com.artesdev.fluxcommand/com.artesdev.fluxcommand.MainActivity}
+  mWakefulness=Awake
+mWakefulness=1
+    topResumedActivity=ActivityRecord{226662980 u0 com.artesdev.fluxcommand/.MainActivity t8}
+      Intent { act=android.intent.action.ASSIST flg=0x10800000 xflg=0x4 cmp=com.artesdev.fluxcommand/.MainActivity (has extras) }

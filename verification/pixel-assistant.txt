@@ -1,0 +1,5 @@
+com.artesdev.fluxcommand
+com.artesdev.fluxcommand/.MainActivity
+    mLongPressOnPowerBehavior=LONG_PRESS_POWER_ASSISTANT
+    mLongPressOnPowerAssistantTimeoutMs=500
+    versionName=0.1.1

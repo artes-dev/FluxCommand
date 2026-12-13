@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="flux.EngineTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-13T00:48:19.768Z" time="0.233">
+  <properties/>
+  <testcase name="rollbackLimits" classname="flux.EngineTest" time="0.041"/>
+  <testcase name="warmBenchmark" classname="flux.EngineTest" time="0.094"/>
+  <testcase name="calculator" classname="flux.EngineTest" time="0.002"/>
+  <testcase name="cancellation" classname="flux.EngineTest" time="0.02"/>
+  <testcase name="conversions" classname="flux.EngineTest" time="0.017"/>
+  <testcase name="privilegeBoundaries" classname="flux.EngineTest" time="0.002"/>
+  <testcase name="typedInputs" classname="flux.EngineTest" time="0.002"/>
+  <testcase name="applicationArgumentsAndAliases" classname="flux.EngineTest" time="0.001"/>
+  <testcase name="matching" classname="flux.EngineTest" time="0.002"/>
+  <testcase name="historyAndRanking" classname="flux.EngineTest" time="0.025"/>
+  <testcase name="macroFailures" classname="flux.EngineTest" time="0.004"/>
+  <testcase name="calculatorPrefixesPreviewAndResolveToTheSameCommand" classname="flux.EngineTest" time="0.002"/>
+  <testcase name="binderLifecycle" classname="flux.EngineTest" time="0.001"/>
+  <testcase name="configurationValidation" classname="flux.EngineTest" time="0.012"/>
+  <system-out><![CDATA[505 apps / 500 JVM searches: median=0.063118 ms, p95=0.142116 ms
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

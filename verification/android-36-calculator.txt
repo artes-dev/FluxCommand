@@ -1,0 +1,9 @@
+
+com.artesdev.fluxcommand.Journeys:.........
+com.artesdev.fluxcommand.StorageAndSpeed:..
+
+Time: 13.51
+
+OK (11 tests)
+
+

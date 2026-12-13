@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="flux.EngineTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-12T21:28:31.892Z" time="0.262">
+  <properties/>
+  <testcase name="rollbackLimits" classname="flux.EngineTest" time="0.041"/>
+  <testcase name="warmBenchmark" classname="flux.EngineTest" time="0.109"/>
+  <testcase name="calculator" classname="flux.EngineTest" time="0.003"/>
+  <testcase name="cancellation" classname="flux.EngineTest" time="0.02"/>
+  <testcase name="conversions" classname="flux.EngineTest" time="0.025"/>
+  <testcase name="privilegeBoundaries" classname="flux.EngineTest" time="0.003"/>
+  <testcase name="typedInputs" classname="flux.EngineTest" time="0.002"/>
+  <testcase name="applicationArgumentsAndAliases" classname="flux.EngineTest" time="0.002"/>
+  <testcase name="matching" classname="flux.EngineTest" time="0.002"/>
+  <testcase name="historyAndRanking" classname="flux.EngineTest" time="0.033"/>
+  <testcase name="macroFailures" classname="flux.EngineTest" time="0.005"/>
+  <testcase name="binderLifecycle" classname="flux.EngineTest" time="0.0"/>
+  <testcase name="configurationValidation" classname="flux.EngineTest" time="0.013"/>
+  <system-out><![CDATA[505 apps / 500 JVM searches: median=0.073608 ms, p95=0.196448 ms
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

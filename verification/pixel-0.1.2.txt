@@ -1,0 +1,7 @@
+84171177f9051a7b87b4efc10da236878f45bc7ec7965c0e7b6101105ac187fb  new.apk
+Success
+    versionName=0.1.2
+com.artesdev.fluxcommand
+com.artesdev.fluxcommand/.MainActivity
+    mLongPressOnPowerBehavior=LONG_PRESS_POWER_ASSISTANT
+    mLongPressOnPowerAssistantTimeoutMs=500

@@ -1,0 +1,14 @@
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+
+com.artesdev.fluxcommand.Journeys:......
+com.artesdev.fluxcommand.StorageAndSpeed:..
+
+Time: 9.042
+
+OK (8 tests)
+
+
+12-12 16:28:58.489  6190  6219 I FluxBenchmark: 500 apps / 500 searches · median 1.636577 ms · p95 2.859853 ms · max 5.076689 ms

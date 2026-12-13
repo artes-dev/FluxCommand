@@ -1,0 +1,28 @@
+# Shizuku integration
+
+## Connect
+
+1. Install [Shizuku from the official project](https://github.com/RikkaApps/Shizuku/releases). Follow the [maintainer's setup instructions](https://shizuku.rikka.app/guide/setup/). Android 11+ supports wireless debugging. For computer startup, use the command shown in **View command** in the installed manager. Paths change between releases.
+2. Start the service. An ADB-started service generally needs to be started again after a reboot.
+3. Open Flux and tap the bolt. Choose **Request authorization** and review the Shizuku dialog. If you denied the request, review Authorized applications in the manager. Opening the palette alone never prompts.
+4. A green bolt means authorization and a live server binder. **Check capabilities** probes the owner package manager and reads display settings and Private DNS. No test write occurs. Device policies, OEM changes and shell permissions can still reject a particular operation.
+
+A missing manager, installed but idle service, missing permission, denial, unsupported service API, connection loss and a working session have distinct states. Operations can be unavailable independently. The manager shortcut targets `moe.shizuku.privileged.api`. A fork that delivers the standard binder and permission API can work. Detection and launch of renamed managers without a live binder are not guaranteed. Forks and root mode were not tested.
+
+## Trust boundary
+
+The [official API and provider](https://github.com/RikkaApps/Shizuku-API) are pinned to 13.1.5. The provider is guarded by INTERACT_ACROSS_USERS_FULL. The regular application receives binder, death and permission callbacks, checks again on resume and verifies the connection before each privileged session. Android 17 testing showed that returning to Flux after restarting the server can be necessary for binder redelivery. No service polling is used.
+
+`Bridge` serializes sessions, creates a uniquely tagged non-daemon UserService, waits for its binder and removes the service in a finally block. The service implements the documented destroy transaction and exits its own process. It has no exported Android service endpoint. `IControl.aidl` exposes specific operations with typed primitive arguments. Results are bundles containing a value or failure. The API has no command-string or script endpoint.
+
+`ControlService` runs as Android shell in the tested setup. It uses fixed absolute executables and argument arrays. The UI and service validate values separately. No shell interpreter, root request, reflective hidden API or deprecated Shizuku process API is used. A 24-second client deadline surrounds binding and work. Each child process has a four-second deadline, a bounded drain of 128 KiB, an exit code check and cleanup. The client cancels waiting and removes the service on cancellation. An already accepted Android operation may finish. Check the actual state before retrying.
+
+## Recovery
+
+* **Stop and restart** require an enabled, eligible launcher. A stop is checked against the owner package's stopped flag. Very large or vendor-specific package dumps can prevent verification. Restart first verifies a launcher exists. A failure to relaunch after stopping is reported separately. A successful launch request cannot prove the target app stayed healthy.
+* **Freeze** disables an eligible third-party package for user 0. Flux excludes system and updated system apps, itself, known Shizuku packages, Android namespace packages and detected critical handlers including home, keyboards, accessibility, administrators, VPN services, dialer, SMS and assistant. Visibility and OEM role handling can vary. A local record is synchronously committed before the request. The privileged side independently checks the package syntax, owner, third-party status and initial enabled state. The resulting disabled or enabled listing must match.
+* **Unfreeze** from Settings → Frozen apps or type `unfreeze`. Only recorded targets are offered. Confirm the package ID. Android may hide disabled apps from the regular launcher index, so recovery uses the private record. Apps already enabled outside Flux are reconciled when indexed. Reinstallation, an interrupted operation or independent changes can make a record stale. Check Android app settings before enabling. Unfreeze apps before clearing storage or removing Flux. If Flux is unavailable use Android Settings → Apps → Disabled apps → Enable where offered.
+* **Display and DNS** changes save one previous value per setting in private storage before dispatch. Read-back checks compare the saved Android setting, including both DNS mode and specifier. Mode and specifier are separate system writes, so a partial change is possible. Use the result's Undo action or `restore dns` after reconnecting. Strict DNS requires a working provider. Android's Network settings also provide manual recovery. Values outside the supported restoration range block new changes. The journal is excluded from imports, exports, reset preferences and history deletion.
+* **Readability** changes with no dependable independent watchdog remain manual. Density, font scale, refresh rate and forced orientation route to Display settings. There is no automatic rollback countdown. Ordinary manual brightness is bounded to 15–100% and requires adaptive brightness to be off.
+
+All direct changes and macros require confirmation. A macro shows its ordered steps before execution. Review imported macros and aliases carefully. Cancellation or failure leaves previously completed changes intact. No privilege can be granted by an incoming search intent or configuration file.

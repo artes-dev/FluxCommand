@@ -1,0 +1,2 @@
+-keep class com.artesdev.fluxcommand.ControlService { *; }
+-keep class com.artesdev.fluxcommand.IControl** { *; }

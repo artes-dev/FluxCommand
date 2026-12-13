@@ -1,0 +1,11 @@
+app/src/main/java/com/artesdev/fluxcommand/Invocation.kt:47: Hint: Calling this method indicates use of dynamic shortcuts, but there are no calls to methods that track shortcut usage, such as pushDynamicShortcut or reportShortcutUsed. Calling these methods is recommended, as they track shortcut usage and allow launchers to adjust which shortcuts appear based on activation history. Please see https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts#track-usage [ReportShortcutUsage]
+                    manager.dynamicShortcuts =
+                    ^
+
+   Explanation for issues of type "ReportShortcutUsage":
+   Reporting shortcut usage is important to improving the ranking of
+   shortcuts
+
+   https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts
+
+0 errors, 0 warnings, 1 hint
