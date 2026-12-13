@@ -3,11 +3,11 @@
 </p>
 
 <p align="center">
-  <strong>Android 11+</strong> · <strong>Preview 0.1.2</strong> · No root required
+  <strong>Android 11+</strong> · <strong>v0.1.2</strong> · No root required
 </p>
 
 <p align="center">
-  <a href="#get-started"><strong>Get started</strong></a> ·
+  <a href="https://github.com/artes-dev/FluxCommand/releases/latest"><strong>Download APK</strong></a> ·
   <a href="#hold-power-to-open-flux">Power key</a> ·
   <a href="COMMANDS.md">Commands</a> ·
   <a href="#optional-shizuku-controls">Shizuku</a>
@@ -28,20 +28,26 @@
 
 ## Get started
 
-1. **Install the preview.** On Android 11 or newer, open the supplied `Flux-Command-0.1.2-debug.apk` and follow Android's installation prompts. This is a debug build for testing. If you have the source files only, [build the APK](#build-from-source).
+**[Download the latest signed release APK](https://github.com/artes-dev/FluxCommand/releases/latest)** · [GitHub Actions](https://github.com/artes-dev/FluxCommand/actions/workflows/release.yml)
+
+1. **Install Flux Command.** Under **Assets**, select the file ending in `-release.apk`. Open it on Android 11 or newer and follow the installation prompts. GitHub Actions builds and signs the APK for each versioned release.
 2. **Try a command.** Open **Flux Command**, type `bat`, then choose **Battery report**. Tap a reading to copy it, or use the copy icon for the whole report.
 3. **Make it a favorite.** Tap **⋯ → Add favorite** beside the result. Next time you open Flux, it will be there before you type.
 4. **Pick a shortcut.** Type `flux` or tap the sliders to open **Flux settings → Invocation**. Start with the Quick Settings tile if you want to keep your current digital assistant.
 
 App search, calculations, reports, settings shortcuts and local macros work without Shizuku. You can try all four steps without an account or overlay access.
 
-<details>
-<summary><strong>Verify the preview APK</strong></summary>
+> **Moving from an early test build?** If Android reports a signing conflict, export your configuration in Flux settings, unfreeze any frozen apps and restore any settings you want to undo **before uninstalling**. Removing Flux clears its local history and recovery records. Install the signed release, import your configuration and recheck your assistant and Shizuku settings. Future releases signed with the same key can update in place.
 
-Compare the SHA-256 of the supplied APK with the value below. This fingerprint applies only to the distributed 0.1.2 debug file. A local build has its own signing key and checksum.
+<details>
+<summary><strong>Verify the release APK</strong></summary>
+
+Download `SHA256SUMS` from the same release as the APK. In the folder containing both files, run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS. The filename should be followed by `OK`.
+
+Every official APK uses the same signing certificate. To check it with [Android SDK Build Tools](https://developer.android.com/tools/apksigner), run `apksigner verify --print-certs Flux-Command-0.1.2-release.apk` with the filename you downloaded. Match the **certificate SHA-256 digest** against this value.
 
 ```text
-84171177f9051a7b87b4efc10da236878f45bc7ec7965c0e7b6101105ac187fb
+2d78bb2bb9aa2fd0c71ec1d23509f787a5615549f4a5db9028fe427e0fb3f401
 ```
 
 [Build checks, device coverage and known limits](VERIFICATION.md)
@@ -159,26 +165,24 @@ Follow the [Shizuku setup guide](https://shizuku.rikka.app/guide/setup/), start 
 
 ## Build from source
 
-Open this project in Android Studio with AGP 9.5 support and JDK 21. Install `platforms;android-37.1` and `build-tools;37.0.0`. Set `sdk.dir` in an untracked `local.properties` or configure `ANDROID_HOME`. The wrapper downloads Gradle 9.8.2.
+For a ready-to-install copy, use [GitHub Releases](https://github.com/artes-dev/FluxCommand/releases/latest). To build locally, open the project in Android Studio with AGP 9.5 support and JDK 21. Install `platforms;android-37.1` and `build-tools;37.0.0`. Set `sdk.dir` in an untracked `local.properties` or configure `ANDROID_HOME`.
 
 ```sh
-./gradlew :app:assembleDebug
+./gradlew --no-parallel :engine:test :app:lintRelease :app:assembleRelease
 ```
 
-Install `app/build/outputs/apk/debug/app-debug.apk` on an Android 11+ device. The project targets API 37. The release variant uses R8 and requires your own signing setup for distribution.
+Gradle writes an optimized, unsigned APK to `app/build/outputs/apk/release/app-release-unsigned.apk`. Use your own signing key for local distribution. The official key stays out of the source tree.
 
 <details>
-<summary><strong>Run tests and Android lint</strong></summary>
+<summary><strong>How maintainers publish a release</strong></summary>
 
-Use a fresh English-language emulator with Android Settings visible in the launcher. Replace `SERIAL` with its ADB serial. The UI suite creates local history in the test installation. The Room test uses its own database. The tests do not grant Shizuku access.
+The [Release APK workflow](https://github.com/artes-dev/FluxCommand/blob/main/.github/workflows/release.yml) runs the engine tests, release lint and R8 build on a clean Ubuntu runner. Running it manually on `main` checks the build without publishing.
 
-```sh
-./gradlew :engine:test :app:assembleDebug :app:assembleDebugAndroidTest lint
-adb -s SERIAL install -r app/build/outputs/apk/debug/app-debug.apk
-adb -s SERIAL install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb -s SERIAL shell am instrument -w com.artesdev.fluxcommand.test/androidx.test.runner.AndroidJUnitRunner
-adb -s SERIAL logcat -d -s FluxBenchmark:I
-```
+1. Increment `versionCode` and set `versionName` in `app/build.gradle.kts`. Commit the changes to `main`.
+2. Push a matching `vMAJOR.MINOR.PATCH` tag. For example, version `0.1.3` uses `git tag v0.1.3` followed by `git push origin v0.1.3`.
+3. The signing job checks the package, version and alignment, signs the APK and verifies the pinned certificate. It publishes the signed APK and `SHA256SUMS` to GitHub Releases.
+
+The tag-only `release` environment holds `ANDROID_KEYSTORE_BASE64` and `ANDROID_STORE_PASSWORD`. The PKCS#12 key alias is `fluxcommand`. Keep a separate secure backup of the original keystore and password for future updates.
 
 </details>
 

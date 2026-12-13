@@ -51,3 +51,15 @@ Preferences DataStore holds versioned JSON. Imports are read with a size limit, 
 Versions are centralized in `gradle/libs.versions.toml`. The wrapper, AGP 9.5.2, Kotlin and Compose compiler 2.4.21, KSP 2.3.14 and Compose BOM 2026.11.01 form the tested stable set. Newer published versions were visible in repository metadata. This build favors the tested combination. Room 2.8.5, DataStore 1.3.0, Activity 1.13.0, Lifecycle 2.11.1, WindowManager 1.5.1, coroutines 1.11.0 and Shizuku 13.1.5 are pinned. Dependency sources include [Google Maven](https://maven.google.com/), [Kotlin](https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/maven-metadata.xml) and [Shizuku on Maven Central](https://repo.maven.apache.org/maven2/dev/rikka/shizuku/api/maven-metadata.xml).
 
 Material icons core is supplemented with 21 unmodified outlined vectors from the AndroidX 1.7.8 extended source artifact. This reduced debug APK size by approximately 30 MiB compared with shipping the full extended icon library. The adaptive launcher and tile mark are original vector resources.
+
+## Instrumented tests
+
+Use a fresh English-language emulator with Android Settings visible in the launcher. Replace `SERIAL` with its ADB serial. The UI suite creates local history in the test installation. The Room test uses its own database. The tests do not grant Shizuku access.
+
+```sh
+./gradlew :engine:test :app:assembleDebug :app:assembleDebugAndroidTest lint
+adb -s SERIAL install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s SERIAL install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb -s SERIAL shell am instrument -w com.artesdev.fluxcommand.test/androidx.test.runner.AndroidJUnitRunner
+adb -s SERIAL logcat -d -s FluxBenchmark:I
+```
